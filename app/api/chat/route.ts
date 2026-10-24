@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const { message, profile } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
-    const rawKeys = process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY || ''
+    const rawKeys = process.env.GROQ_API_KEY || process.env.GROQ_API_KEYS || ''
     let keys: string[] = []
     try {
       const parsed = JSON.parse(rawKeys)
