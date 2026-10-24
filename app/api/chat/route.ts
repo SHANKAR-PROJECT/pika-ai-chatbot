@@ -11,7 +11,7 @@ const videoRequestPattern = /\b(video|vide[oó]|dikha|dikh[aā]o|watch|clip)\b/i
 
 export async function POST(request: Request) {
   try {
-    const { message, profile } = await request.json()
+    const { message, profile, history } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerPhotoQuestion = ownerPhotoPattern.test(message)
     const wantsMusic = musicRequestPattern.test(message)
@@ -53,23 +53,37 @@ export async function POST(request: Request) {
         imageAlt: 'Prince Malhotra, also known as Shankar, owner and creator of Pika AI',
       })
     }
-    const rawKeys = process.env.GROQ_API_KEY || process.env.GROQ_API_KEYS || ''
+    const configuredKeys = [
+      process.env.GROQ_API_KEY,
+      process.env.GROQ_API_KEYS,
+      process.env.GROQ_API_KEY_2,
+      process.env.GROQ_API_KEY_2_2,
+      process.env.GROQ_API_KEY_3,
+      process.env.GROQ_API_KEY_4,
+      process.env.GROQ_API_KEY_5,
+    ].filter(Boolean).join('\n')
     let keys: string[] = []
     try {
-      const parsed = JSON.parse(rawKeys)
+      const parsed = JSON.parse(configuredKeys)
       keys = Array.isArray(parsed) ? parsed : [parsed]
     } catch {
-      keys = rawKeys.split(/[\s,\n]+/)
+      keys = configuredKeys.split(/[\s,\n]+/)
     }
-    keys = keys.map((key) => String(key).trim().replace(/^['\"]|['\"]$/g, '')).filter((key) => key.startsWith('gsk_'))
-    if (!keys.length) return NextResponse.json({ text: 'Pika is ready, but no valid Groq key was found. Add one or more gsk_ keys to GROQ_API_KEYS in Vars, separated by commas or new lines.' })
+    keys = [...new Set(keys.map((key) => String(key).trim().replace(/^['\"]|['\"]$/g, '')).filter((key) => key.startsWith('gsk_')))]
+    if (!keys.length) return NextResponse.json({ text: 'Pika is ready, but no valid Groq key was found. Add one or more gsk_ keys in Vars.' })
     const start = Math.floor(Math.random() * keys.length)
-    const models = ['qwen/qwen3.8-27b', 'llama-3.3-70b-versatile']
+    const models = ['llama-3.3-70b-versatile']
+    const safeHistory = (Array.isArray(history) ? history : []).slice(-20).filter((item: unknown): item is { role: 'user' | 'assistant'; content: string } => {
+      if (!item || typeof item !== 'object') return false
+      const candidate = item as { role?: unknown; content?: unknown }
+      return (candidate.role === 'user' || candidate.role === 'assistant') && typeof candidate.content === 'string'
+    })
+    const userName = typeof profile?.name === 'string' && profile.name.trim() ? profile.name.trim() : 'friend'
     let lastError = 'unknown error'
     for (let offset = 0; offset < keys.length; offset++) {
       const apiKey = keys[(start + offset) % keys.length]
       for (const model of models) {
-        const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
+        const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nAddress the user by their chosen username, "${userName}", when natural. Match the language of the user's latest message: answer in English for English questions, Hindi/Hinglish for Hindi/Hinglish questions, and do not switch languages without a reason. Be accurate, helpful, and never claim to have personal knowledge beyond this conversation.\nUser profile: ${JSON.stringify(profile || {})}` }, ...safeHistory, { role: 'user', content: message }] }) })
         if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.', ...(ownerPhotoQuestion ? { imageUrl: ownerPhotoUrl, imageAlt: 'Prince Malhotra, the owner of Pika AI' } : {}) }) }
         lastError = `${model}: ${result.status} ${result.statusText}`
       }

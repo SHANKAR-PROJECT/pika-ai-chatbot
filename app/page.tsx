@@ -28,7 +28,11 @@ export default function Page() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, profile }),
+        body: JSON.stringify({
+          message: text,
+          profile,
+          history: messages.slice(-20).map(({ role, text: content }) => ({ role, content })),
+        }),
       })
       const data = await response.json()
       setMessages((current) => [...current, { role: 'assistant', text: data.text ?? 'I could not answer that right now.', imageUrl: data.imageUrl, imageAlt: data.imageAlt, mediaUrl: data.mediaUrl, mediaType: data.mediaType, mediaTitle: data.mediaTitle }])
