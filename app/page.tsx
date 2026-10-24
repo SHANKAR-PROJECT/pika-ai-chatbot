@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowUp, Bot, Check, ChevronDown, Menu, Paperclip, Plus, Sparkles, UserRound, X } from 'lucide-react'
 
 const starters = [
@@ -18,6 +18,15 @@ export default function Page() {
   const [showProfile, setShowProfile] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
   const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
+
+  useEffect(() => {
+    if (!showSidebar) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowSidebar(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [showSidebar])
 
   async function sendMessage(value = input) {
     const text = value.trim()
@@ -54,14 +63,15 @@ export default function Page() {
 
   return (
     <main className="pika-shell">
+      {showSidebar && <button className="sidebar-backdrop" aria-label="Close chat history" onClick={() => setShowSidebar(false)} />}
       <aside className={`pika-sidebar ${showSidebar ? 'sidebar-open' : ''}`}>
         <div className="brand-row">
           <div className="brand-mark"><Bot /></div>
           <div><strong>Pika AI</strong><span>Personal intelligence</span></div>
         </div>
-        <button className="new-chat" onClick={() => setMessages([])}><Plus /> New conversation</button>
+        <button className="new-chat" onClick={() => { setMessages([]); setShowSidebar(false) }}><Plus /> New conversation</button>
         <div className="sidebar-label">Recent chats</div>
-        <div className="chat-history"><button className="history-item active">Welcome to Pika AI</button><button className="history-item">Ideas & planning</button></div>
+        <div className="chat-history"><button className="history-item active" onClick={() => setShowSidebar(false)}>Welcome to Pika AI</button><button className="history-item" onClick={() => setShowSidebar(false)}>Ideas & planning</button></div>
         <div className="sidebar-footer"><div className="status-dot" /> Pika is online <span className="owner-credit">Created by Prince Malhotra</span></div>
       </aside>
 
