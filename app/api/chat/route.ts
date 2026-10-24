@@ -12,7 +12,11 @@ export async function POST(request: Request) {
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerPhotoQuestion = ownerPhotoPattern.test(message)
     const ownerQuestion = ownerQuestionPattern.test(message)
-    const ownerPhotoReply = `Ye Prince Malhotra hain, jinhe log pyaar se Shankar bulate hain — Pika AI ke owner aur creator. Photo mein aap unhe short dark hair, trimmed beard aur navy polo shirt mein dekh sakte hain. Prince Bihar se hain, 25 saal ke hain, B.Tech complete kar chuke hain aur single hain.`
+    const englishMessagePattern = /\b(what|who|how|where|when|why|does|do|is|are|the|your|you|look|like|owner|creator|made|photo|picture|image|face)\b/i
+    const prefersEnglish = englishMessagePattern.test(message) && !/[\u0900-\u097F]/.test(message)
+    const ownerPhotoReply = prefersEnglish
+      ? `This is Prince Malhotra, lovingly called Shankar — the owner and creator of Pika AI. In the photo, he has short dark hair, a trimmed beard, and is wearing a navy polo shirt. Prince is from Bihar, is 25 years old, has completed his B.Tech, and is single.`
+      : `Ye Prince Malhotra hain, jinhe log pyaar se Shankar bulate hain — Pika AI ke owner aur creator. Photo mein aap unhe short dark hair, trimmed beard aur navy polo shirt mein dekh sakte hain. Prince Bihar se hain, 25 saal ke hain, B.Tech complete kar chuke hain aur single hain.`
     if (ownerPhotoQuestion) {
       return NextResponse.json({
         text: ownerPhotoReply,
