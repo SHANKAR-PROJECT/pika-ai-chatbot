@@ -19,13 +19,13 @@ export default function Page() {
   const [showSidebar, setShowSidebar] = useState(false)
   const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
   const conversationRef = useRef<HTMLDivElement>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const conversation = conversationRef.current
-    if (!conversation) return
-    const scrollToLatest = () => conversation.scrollTo({ top: conversation.scrollHeight, behavior: loading ? 'smooth' : 'auto' })
-    scrollToLatest()
-    const frame = window.requestAnimationFrame(scrollToLatest)
+    const end = messagesEndRef.current
+    if (!end) return
+    end.scrollIntoView({ block: 'end', behavior: loading ? 'smooth' : 'auto' })
+    const frame = window.requestAnimationFrame(() => end.scrollIntoView({ block: 'end', behavior: 'auto' }))
     return () => window.cancelAnimationFrame(frame)
   }, [messages, loading])
 
@@ -110,7 +110,7 @@ export default function Page() {
         </header>
 
         <div className="conversation" ref={conversationRef}>
-          {messages.length === 0 ? <div className="welcome-state"><div className="hero-orb"><Sparkles /></div><p className="eyebrow">Your personal AI companion</p><h1>How can I help<br /><span>you today?</span></h1><p className="welcome-copy">Ask anything. Create freely. Pika is here to turn your ideas into something real.</p><div className="starter-grid">{starters.map((starter) => <button key={starter} onClick={() => sendMessage(starter)} className="starter-card"><span>{starter}</span><ArrowUp /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={`${message.role}-${index}`}><div className="avatar">{message.role === 'assistant' ? <Bot /> : <UserRound />}</div><div className="message-content"><div className="message-bubble">{message.text}</div>{message.imageUrl && <img className="owner-photo" src={message.imageUrl} alt={message.imageAlt || 'Pika AI owner'} />}{message.mediaUrl && message.mediaType === 'audio' && <audio className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika music'} />}{message.mediaUrl && message.mediaType === 'video' && <video className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika video'} />}</div></div>)}{loading && <div className="message-row assistant"><div className="avatar"><Bot /></div><div className="message-bubble typing"><i /><i /><i /></div></div>}</div>}
+          {messages.length === 0 ? <div className="welcome-state"><div className="hero-orb"><Sparkles /></div><p className="eyebrow">Your personal AI companion</p><h1>How can I help<br /><span>you today?</span></h1><p className="welcome-copy">Ask anything. Create freely. Pika is here to turn your ideas into something real.</p><div className="starter-grid">{starters.map((starter) => <button key={starter} onClick={() => sendMessage(starter)} className="starter-card"><span>{starter}</span><ArrowUp /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={`${message.role}-${index}`}><div className="avatar">{message.role === 'assistant' ? <Bot /> : <UserRound />}</div><div className="message-content"><div className="message-bubble">{message.text}</div>{message.imageUrl && <img className="owner-photo" src={message.imageUrl} alt={message.imageAlt || 'Pika AI owner'} />}{message.mediaUrl && message.mediaType === 'audio' && <audio className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika music'} />}{message.mediaUrl && message.mediaType === 'video' && <video className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika video'} />}</div></div>)}{loading && <div className="message-row assistant"><div className="avatar"><Bot /></div><div className="message-bubble typing"><i /><i /><i /></div></div>}<div ref={messagesEndRef} className="messages-end" aria-hidden="true" /></div>}
         </div>
 
         <div className="composer-wrap"><div className="composer"><button className="attach-button" aria-label="Attach file"><Paperclip /></button><input value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) sendMessage() }} placeholder="Message Pika..." /><button className="send-button" onClick={() => sendMessage()} disabled={!input.trim() || loading} aria-label="Send message"><ArrowUp /></button></div><p className="composer-note">Pika can make mistakes. Check important information.</p></div>
