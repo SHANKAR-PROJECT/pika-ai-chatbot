@@ -10,6 +10,14 @@ export async function POST(request: Request) {
     const { message, profile } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerQuestion = ownerPhotoPattern.test(message)
+    const ownerPhotoReply = `Ye Prince Malhotra hain, jinhe log pyaar se Shankar bulate hain — Pika AI ke owner aur creator. Photo mein aap unhe short dark hair, trimmed beard aur navy polo shirt mein dekh sakte hain. Prince Bihar se hain, 25 saal ke hain, B.Tech complete kar chuke hain aur single hain.`
+    if (ownerQuestion) {
+      return NextResponse.json({
+        text: ownerPhotoReply,
+        imageUrl: ownerPhotoUrl,
+        imageAlt: 'Prince Malhotra, also known as Shankar, owner and creator of Pika AI',
+      })
+    }
     const rawKeys = process.env.GROQ_API_KEY || process.env.GROQ_API_KEYS || ''
     let keys: string[] = []
     try {
