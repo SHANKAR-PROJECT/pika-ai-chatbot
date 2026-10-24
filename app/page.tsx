@@ -23,13 +23,19 @@ export default function Page() {
   useEffect(() => {
     const conversation = conversationRef.current
     if (!conversation) return
-    conversation.scrollTo({ top: conversation.scrollHeight, behavior: loading ? 'smooth' : 'auto' })
+    const scrollToLatest = () => conversation.scrollTo({ top: conversation.scrollHeight, behavior: loading ? 'smooth' : 'auto' })
+    scrollToLatest()
+    const frame = window.requestAnimationFrame(scrollToLatest)
+    return () => window.cancelAnimationFrame(frame)
   }, [messages, loading])
 
   useEffect(() => {
     const updateViewportHeight = () => {
-      const height = window.visualViewport?.height ?? window.innerHeight
+      const viewport = window.visualViewport
+      const height = viewport?.height ?? window.innerHeight
+      const top = viewport?.offsetTop ?? 0
       document.documentElement.style.setProperty('--visual-height', `${height}px`)
+      document.documentElement.style.setProperty('--visual-top', `${top}px`)
     }
     updateViewportHeight()
     window.visualViewport?.addEventListener('resize', updateViewportHeight)
