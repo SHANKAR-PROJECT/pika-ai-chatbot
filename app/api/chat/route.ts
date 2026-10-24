@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     let lastError = 'unknown error'
     for (let offset = 0; offset < keys.length; offset++) {
       const apiKey = keys[(start + offset) % keys.length]
-      const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
+      const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'qwen/qwen3.8-27b', temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
       if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.' }) }
       lastError = `${result.status} ${result.statusText}`
     }
