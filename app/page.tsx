@@ -20,6 +20,20 @@ export default function Page() {
   const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
 
   useEffect(() => {
+    const updateViewportHeight = () => {
+      const height = window.visualViewport?.height ?? window.innerHeight
+      document.documentElement.style.setProperty('--visual-height', `${height}px`)
+    }
+    updateViewportHeight()
+    window.visualViewport?.addEventListener('resize', updateViewportHeight)
+    window.visualViewport?.addEventListener('scroll', updateViewportHeight)
+    return () => {
+      window.visualViewport?.removeEventListener('resize', updateViewportHeight)
+      window.visualViewport?.removeEventListener('scroll', updateViewportHeight)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!showSidebar) return
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setShowSidebar(false)
