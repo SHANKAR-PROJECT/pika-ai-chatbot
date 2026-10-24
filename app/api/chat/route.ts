@@ -27,8 +27,8 @@ export async function POST(request: Request) {
         const infoResponse = await fetch(`${mediaApiUrl}?${param}=${encodeURIComponent(query)}`, { cache: 'no-store' })
         const info = await infoResponse.json()
         if (!infoResponse.ok || !info.success) throw new Error(info.error || 'Media unavailable')
-        const mediaUrl = wantsVideo ? info.download?.video : info.download?.audio
-        if (!mediaUrl) throw new Error(wantsVideo ? 'Video link unavailable' : 'Audio link unavailable')
+        const mediaUrl = wantsVideo ? info.download?.video : (info.download?.music || info.download?.audio)
+        if (!mediaUrl) throw new Error(wantsVideo ? 'Video link unavailable' : 'Music link unavailable')
         return NextResponse.json({
           text: wantsVideo ? `Ye raha “${info.title || query}” ka video.` : `Ye raha “${info.title || query}” ka music.`,
           mediaUrl,
