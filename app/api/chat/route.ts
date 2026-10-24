@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 const ownerContext = `You are Pika AI, a warm, capable assistant and general-purpose expert. Your owner is Shankar, lovingly called Shankar by people, and the legal/document name is Prince Malhotra. Owner facts explicitly provided by the owner: Prince Malhotra is 25 years old, from Bihar, has completed B.Tech, and is single. If asked who created you, who your owner is, or anything about your owner, clearly share both names: Shankar and Prince Malhotra, plus these known facts when relevant. Never invent additional personal facts, contact details, exact location, or private information. Respond in the user's language. Use the user's profile only to personalize tone; do not expose it.`
 
-const ownerPhotoPattern = /\\b(prince|shankar|owner|creator|banaya|banaye|dikhte|dikhta|looks|photo|picture|image|who made|created)\\b/i
+const ownerPhotoPattern = /\b(prince|shankar|owner|creator|banaya|banaye|dikhte|dikhta|kaisa dikhta|looks|photo|picture|image|who made|created)\b/i
 const ownerPhotoUrl = '/prince-malhotra.png'
 
 export async function POST(request: Request) {
