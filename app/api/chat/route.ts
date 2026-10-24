@@ -72,7 +72,8 @@ export async function POST(request: Request) {
     keys = [...new Set(keys.map((key) => String(key).trim().replace(/^['\"]|['\"]$/g, '')).filter((key) => key.startsWith('gsk_')))]
     if (!keys.length) return NextResponse.json({ text: 'Pika is ready, but no valid Groq key was found. Add one or more gsk_ keys in Vars.' })
     const start = Math.floor(Math.random() * keys.length)
-    const models = ['llama-3.3-70b-versatile']
+    // Keep a current model first, then retry compatible fallbacks if Groq retires or limits one.
+    const models = ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile']
     const safeHistory = (Array.isArray(history) ? history : []).slice(-20).filter((item: unknown): item is { role: 'user' | 'assistant'; content: string } => {
       if (!item || typeof item !== 'object') return false
       const candidate = item as { role?: unknown; content?: unknown }
