@@ -16,6 +16,7 @@ export default function Page() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
+  const [showSidebar, setShowSidebar] = useState(false)
   const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
 
   async function sendMessage(value = input) {
@@ -35,7 +36,15 @@ export default function Page() {
         }),
       })
       const data = await response.json()
-      setMessages((current) => [...current, { role: 'assistant', text: data.text ?? 'I could not answer that right now.', imageUrl: data.imageUrl, imageAlt: data.imageAlt, mediaUrl: data.mediaUrl, mediaType: data.mediaType, mediaTitle: data.mediaTitle }])
+      const assistantText = data.text ?? 'I could not answer that right now.'
+      const assistantMessage: Message = { role: 'assistant', text: '' }
+      setMessages((current) => [...current, assistantMessage])
+      for (let index = 0; index < assistantText.length; index += 3) {
+        const partialText = assistantText.slice(0, index + 3)
+        setMessages((current) => current.map((message, messageIndex) => messageIndex === current.length - 1 ? { ...message, text: partialText } : message))
+        await new Promise((resolve) => setTimeout(resolve, 12))
+      }
+      setMessages((current) => current.map((message, messageIndex) => messageIndex === current.length - 1 ? { ...message, imageUrl: data.imageUrl, imageAlt: data.imageAlt, mediaUrl: data.mediaUrl, mediaType: data.mediaType, mediaTitle: data.mediaTitle } : message))
     } catch {
       setMessages((current) => [...current, { role: 'assistant', text: 'Pika is reconnecting. Please try again in a moment.' }])
     } finally {
@@ -45,7 +54,7 @@ export default function Page() {
 
   return (
     <main className="pika-shell">
-      <aside className="pika-sidebar">
+      <aside className={`pika-sidebar ${showSidebar ? 'sidebar-open' : ''}`}>
         <div className="brand-row">
           <div className="brand-mark"><Bot /></div>
           <div><strong>Pika AI</strong><span>Personal intelligence</span></div>
@@ -58,7 +67,7 @@ export default function Page() {
 
       <section className="chat-panel">
         <header className="topbar">
-          <button className="mobile-menu" aria-label="Open menu"><Menu /></button>
+          <button className="mobile-menu" aria-label="Open chat history" aria-expanded={showSidebar} onClick={() => setShowSidebar((current) => !current)}><Menu /></button>
           <div className="model-select"><span className="model-dot" /><span>Pika intelligent</span><ChevronDown /></div>
           <div className="top-actions"><button className="icon-button" aria-label="New chat" onClick={() => setMessages([])}><Plus /></button><button className="profile-button" onClick={() => setShowProfile(true)}><UserRound /><span>{profile.name || 'Your profile'}</span></button></div>
         </header>
