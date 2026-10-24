@@ -1,47 +1,72 @@
+'use client'
+
+import { useState } from 'react'
+import { ArrowUp, Bot, Check, ChevronDown, Menu, Paperclip, Plus, Sparkles, UserRound, X } from 'lucide-react'
+
+const starters = [
+  'Explain quantum computing simply',
+  'Help me plan my next project',
+  'Write a professional email',
+]
+
+type Message = { role: 'user' | 'assistant'; text: string }
+
 export default function Page() {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [showProfile, setShowProfile] = useState(false)
+  const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
+
+  async function sendMessage(value = input) {
+    const text = value.trim()
+    if (!text || loading) return
+    setInput('')
+    setMessages((current) => [...current, { role: 'user', text }])
+    setLoading(true)
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, profile }),
+      })
+      const data = await response.json()
+      setMessages((current) => [...current, { role: 'assistant', text: data.text ?? 'I could not answer that right now.' }])
+    } catch {
+      setMessages((current) => [...current, { role: 'assistant', text: 'Pika is reconnecting. Please try again in a moment.' }])
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
-    <main
-      style={{
-        colorScheme: 'light dark',
-        position: 'relative',
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'light-dark(#fff, #000)',
-        color: 'light-dark(#000, #fff)',
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        style={{ width: 80, height: 80 }}
-        width={80}
-        height={80}
-        fill="none"
-        viewBox="0 0 20 20"
-        xmlns="http://www.w3.org/2000/svg"
-        stroke="currentColor"
-        strokeWidth="0.5"
-      >
-        <path
-          d="M14.2 14.2H17V6.9375C17 4.76288 15.2371 3 13.0625 3H5.8V5.8M14.2 14.2V7.79063L7.79062 14.2H14.2ZM14.2 14.2V17H6.9375C4.76288 17 3 15.2371 3 13.0625V5.8H5.8M5.8 5.8V12.2313L12.2313 5.8H5.8Z"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <p
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: 'calc(50% + 56px)',
-          transform: 'translateX(-50%)',
-          whiteSpace: 'nowrap',
-          fontSize: '14px',
-          fontWeight: 500,
-          color: 'light-dark(#71717a, #a1a1aa)',
-        }}
-      >
-        Your v0 generation will show here.
-      </p>
+    <main className="pika-shell">
+      <aside className="pika-sidebar">
+        <div className="brand-row">
+          <div className="brand-mark"><Bot /></div>
+          <div><strong>Pika AI</strong><span>Personal intelligence</span></div>
+        </div>
+        <button className="new-chat" onClick={() => setMessages([])}><Plus /> New conversation</button>
+        <div className="sidebar-label">Recent chats</div>
+        <div className="chat-history"><button className="history-item active">Welcome to Pika AI</button><button className="history-item">Ideas & planning</button></div>
+        <div className="sidebar-footer"><div className="status-dot" /> Pika is online</div>
+      </aside>
+
+      <section className="chat-panel">
+        <header className="topbar">
+          <button className="mobile-menu" aria-label="Open menu"><Menu /></button>
+          <div className="model-select"><span className="model-dot" /><span>Pika intelligent</span><ChevronDown /></div>
+          <div className="top-actions"><button className="icon-button" aria-label="New chat" onClick={() => setMessages([])}><Plus /></button><button className="profile-button" onClick={() => setShowProfile(true)}><UserRound /><span>{profile.name || 'Your profile'}</span></button></div>
+        </header>
+
+        <div className="conversation">
+          {messages.length === 0 ? <div className="welcome-state"><div className="hero-orb"><Sparkles /></div><p className="eyebrow">Your personal AI companion</p><h1>How can I help<br /><span>you today?</span></h1><p className="welcome-copy">Ask anything. Create freely. Pika is here to turn your ideas into something real.</p><div className="starter-grid">{starters.map((starter) => <button key={starter} onClick={() => sendMessage(starter)} className="starter-card"><span>{starter}</span><ArrowUp /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={`${message.role}-${index}`}><div className="avatar">{message.role === 'assistant' ? <Bot /> : <UserRound />}</div><div className="message-bubble">{message.text}</div></div>)}{loading && <div className="message-row assistant"><div className="avatar"><Bot /></div><div className="message-bubble typing"><i /><i /><i /></div></div>}</div>}
+        </div>
+
+        <div className="composer-wrap"><div className="composer"><button className="attach-button" aria-label="Attach file"><Paperclip /></button><input value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) sendMessage() }} placeholder="Message Pika..." /><button className="send-button" onClick={() => sendMessage()} disabled={!input.trim() || loading} aria-label="Send message"><ArrowUp /></button></div><p className="composer-note">Pika can make mistakes. Check important information.</p></div>
+      </section>
+
+      {showProfile && <div className="modal-backdrop" onClick={() => setShowProfile(false)}><div className="profile-modal" onClick={(event) => event.stopPropagation()}><button className="close-modal" onClick={() => setShowProfile(false)}><X /></button><div className="modal-icon"><UserRound /></div><h2>Tell Pika about you</h2><p>Pika remembers your preferences to make conversations more personal.</p><label>Username<input value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} placeholder="What should Pika call you?" /></label><div className="form-row"><label>Age<input value={profile.age} onChange={(event) => setProfile({ ...profile, age: event.target.value })} placeholder="Age" inputMode="numeric" /></label><label>Gender<select value={profile.gender} onChange={(event) => setProfile({ ...profile, gender: event.target.value })}><option value="">Select</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label></div><button className="save-profile" onClick={() => setShowProfile(false)}><Check /> Save profile</button></div></div>}
     </main>
   )
 }

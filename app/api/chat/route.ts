@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server'
+
+const ownerContext = `You are Pika AI, a warm, capable assistant. Your owner is Shankar, lovingly called Shankar by people, and the legal/document name is Prince Malhotra. If asked who created you, who your owner is, or anything about your owner, clearly share both names: Shankar and Prince Malhotra. Be respectful and do not invent private details. Respond in the user's language. Use the user's profile only to personalize tone; do not expose it.`
+
+export async function POST(request: Request) {
+  try {
+    const { message, profile } = await request.json()
+    if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
+    const keys = (process.env.GROQ_API_KEYS || '').split(',').map((key) => key.trim()).filter(Boolean)
+    if (!keys.length) return NextResponse.json({ text: 'Pika is ready, but the Groq API keys have not been connected yet. Add GROQ_API_KEYS in Vars (comma-separated keys) to start chatting.' })
+    const start = Math.floor(Math.random() * keys.length)
+    for (let offset = 0; offset < keys.length; offset++) {
+      const apiKey = keys[(start + offset) % keys.length]
+      const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
+      if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.' }) }
+    }
+    return NextResponse.json({ text: 'Pika could not connect with the available Groq keys. Please check your keys in Vars.' })
+  } catch { return NextResponse.json({ text: 'Pika had a small connection issue. Please try again.' }, { status: 500 }) }
+}
