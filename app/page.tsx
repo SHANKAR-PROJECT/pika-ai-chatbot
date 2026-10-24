@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Bot, Check, ChevronDown, Menu, Paperclip, Plus, Sparkles, UserRound, X } from 'lucide-react'
 
 const starters = [
@@ -18,6 +18,13 @@ export default function Page() {
   const [showProfile, setShowProfile] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
   const [profile, setProfile] = useState({ name: '', age: '', gender: '' })
+  const conversationRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const conversation = conversationRef.current
+    if (!conversation) return
+    conversation.scrollTo({ top: conversation.scrollHeight, behavior: loading ? 'smooth' : 'auto' })
+  }, [messages, loading])
 
   useEffect(() => {
     const updateViewportHeight = () => {
@@ -96,7 +103,7 @@ export default function Page() {
           <div className="top-actions"><button className="icon-button" aria-label="New chat" onClick={() => setMessages([])}><Plus /></button><button className="profile-button" onClick={() => setShowProfile(true)}><UserRound /><span>{profile.name || 'Your profile'}</span></button></div>
         </header>
 
-        <div className="conversation">
+        <div className="conversation" ref={conversationRef}>
           {messages.length === 0 ? <div className="welcome-state"><div className="hero-orb"><Sparkles /></div><p className="eyebrow">Your personal AI companion</p><h1>How can I help<br /><span>you today?</span></h1><p className="welcome-copy">Ask anything. Create freely. Pika is here to turn your ideas into something real.</p><div className="starter-grid">{starters.map((starter) => <button key={starter} onClick={() => sendMessage(starter)} className="starter-card"><span>{starter}</span><ArrowUp /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={`${message.role}-${index}`}><div className="avatar">{message.role === 'assistant' ? <Bot /> : <UserRound />}</div><div className="message-content"><div className="message-bubble">{message.text}</div>{message.imageUrl && <img className="owner-photo" src={message.imageUrl} alt={message.imageAlt || 'Pika AI owner'} />}{message.mediaUrl && message.mediaType === 'audio' && <audio className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika music'} />}{message.mediaUrl && message.mediaType === 'video' && <video className="media-player" controls preload="metadata" src={message.mediaUrl} aria-label={message.mediaTitle || 'Pika video'} />}</div></div>)}{loading && <div className="message-row assistant"><div className="avatar"><Bot /></div><div className="message-bubble typing"><i /><i /><i /></div></div>}</div>}
         </div>
 
