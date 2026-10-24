@@ -17,12 +17,15 @@ export async function POST(request: Request) {
     keys = keys.map((key) => String(key).trim().replace(/^['\"]|['\"]$/g, '')).filter((key) => key.startsWith('gsk_'))
     if (!keys.length) return NextResponse.json({ text: 'Pika is ready, but no valid Groq key was found. Add one or more gsk_ keys to GROQ_API_KEYS in Vars, separated by commas or new lines.' })
     const start = Math.floor(Math.random() * keys.length)
+    const models = ['qwen/qwen3.8-27b', 'llama-3.3-70b-versatile']
     let lastError = 'unknown error'
     for (let offset = 0; offset < keys.length; offset++) {
       const apiKey = keys[(start + offset) % keys.length]
-      const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'qwen/qwen3.8-27b', temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
-      if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.' }) }
-      lastError = `${result.status} ${result.statusText}`
+      for (const model of models) {
+        const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
+        if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.' }) }
+        lastError = `${model}: ${result.status} ${result.statusText}`
+      }
     }
     console.error('[v0] All Groq keys failed:', lastError)
     return NextResponse.json({ text: 'Pika could not connect with the available Groq keys. Please confirm that your Groq keys are active and start with gsk_.' })
