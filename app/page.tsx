@@ -62,7 +62,7 @@ export default function Page() {
         <button className="new-chat" onClick={() => setMessages([])}><Plus /> New conversation</button>
         <div className="sidebar-label">Recent chats</div>
         <div className="chat-history"><button className="history-item active">Welcome to Pika AI</button><button className="history-item">Ideas & planning</button></div>
-        <div className="sidebar-footer"><div className="status-dot" /> Pika is online</div>
+        <div className="sidebar-footer"><div className="status-dot" /> Pika is online <span className="owner-credit">Created by Prince Malhotra</span></div>
       </aside>
 
       <section className="chat-panel">
