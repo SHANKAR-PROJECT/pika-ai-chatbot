@@ -5,12 +5,41 @@ const ownerContext = `You are Pika AI, a warm, capable assistant and general-pur
 const ownerPhotoPattern = /\b(kaisa\s+(dikhta|dikhte)|kaise\s+dikhte|dikhta\s+kaisa|looks?\s+like|physical\s+appearance|photo|picture|image|face|chehra|dikhai\s+deta|dikhte\s+kaise)\b/i
 const ownerQuestionPattern = /\b(prince|shankar|owner|creator|banaya|banaye|kisne\s+banaya|who\s+(made|created)|created\s+you)\b/i
 const ownerPhotoUrl = '/prince-malhotra.png'
+const mediaApiUrl = 'https://prince-yt-dlp.vercel.app/api/info'
+const musicRequestPattern = /\b(gana|music|song|audio|suno|sunao|play|mp3)\b/i
+const videoRequestPattern = /\b(video|vide[oó]|dikha|dikh[aā]o|watch|clip)\b/i
 
 export async function POST(request: Request) {
   try {
     const { message, profile } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerPhotoQuestion = ownerPhotoPattern.test(message)
+    const wantsMusic = musicRequestPattern.test(message)
+    const wantsVideo = videoRequestPattern.test(message)
+
+    if (wantsMusic || wantsVideo) {
+      const query = message
+        .replace(/\b(gana|music|song|audio|suno|sunao|play|mp3|video|vide[oó]|dikha|dikh[aā]o|watch|clip)\b/gi, '')
+        .trim()
+      if (!query) return NextResponse.json({ text: 'Kis song ya video ka naam chahiye?' })
+      try {
+        const param = /youtu\.?be/i.test(query) ? 'url' : 'q'
+        const infoResponse = await fetch(`${mediaApiUrl}?${param}=${encodeURIComponent(query)}`, { cache: 'no-store' })
+        const info = await infoResponse.json()
+        if (!infoResponse.ok || !info.success) throw new Error(info.error || 'Media unavailable')
+        const mediaUrl = wantsVideo ? info.download?.video : info.download?.audio
+        if (!mediaUrl) throw new Error(wantsVideo ? 'Video link unavailable' : 'Audio link unavailable')
+        return NextResponse.json({
+          text: wantsVideo ? `Ye raha “${info.title || query}” ka video.` : `Ye raha “${info.title || query}” ka music.`,
+          mediaUrl,
+          mediaType: wantsVideo ? 'video' : 'audio',
+          mediaTitle: info.title || query,
+        })
+      } catch (error) {
+        console.error('[v0] Media request failed:', error)
+        return NextResponse.json({ text: 'Is song ya video ko abhi fetch nahi kar pa raha. Naam thoda clearly likhkar dobara try karein.' })
+      }
+    }
     const ownerQuestion = ownerQuestionPattern.test(message)
     const englishMessagePattern = /\b(what|who|how|where|when|why|does|do|is|are|the|your|you|look|like|owner|creator|made|photo|picture|image|face)\b/i
     const prefersEnglish = englishMessagePattern.test(message) && !/[\u0900-\u097F]/.test(message)
