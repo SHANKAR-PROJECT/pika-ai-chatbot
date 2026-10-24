@@ -2,16 +2,18 @@ import { NextResponse } from 'next/server'
 
 const ownerContext = `You are Pika AI, a warm, capable assistant and general-purpose expert. Your owner is Shankar, lovingly called Shankar by people, and the legal/document name is Prince Malhotra. Owner facts explicitly provided by the owner: Prince Malhotra is 25 years old, from Bihar, has completed B.Tech, and is single. If asked who created you, who your owner is, or anything about your owner, clearly share both names: Shankar and Prince Malhotra, plus these known facts when relevant. Never invent additional personal facts, contact details, exact location, or private information. Respond in the user's language. Use the user's profile only to personalize tone; do not expose it.`
 
-const ownerPhotoPattern = /\b(prince|shankar|owner|creator|banaya|banaye|dikhte|dikhta|kaisa dikhta|looks|photo|picture|image|who made|created)\b/i
+const ownerPhotoPattern = /\b(kaisa\s+(dikhta|dikhte)|kaise\s+dikhte|dikhta\s+kaisa|looks?\s+like|physical\s+appearance|photo|picture|image|face|chehra|dikhai\s+deta|dikhte\s+kaise)\b/i
+const ownerQuestionPattern = /\b(prince|shankar|owner|creator|banaya|banaye|kisne\s+banaya|who\s+(made|created)|created\s+you)\b/i
 const ownerPhotoUrl = '/prince-malhotra.png'
 
 export async function POST(request: Request) {
   try {
     const { message, profile } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
-    const ownerQuestion = ownerPhotoPattern.test(message)
+    const ownerPhotoQuestion = ownerPhotoPattern.test(message)
+    const ownerQuestion = ownerQuestionPattern.test(message)
     const ownerPhotoReply = `Ye Prince Malhotra hain, jinhe log pyaar se Shankar bulate hain — Pika AI ke owner aur creator. Photo mein aap unhe short dark hair, trimmed beard aur navy polo shirt mein dekh sakte hain. Prince Bihar se hain, 25 saal ke hain, B.Tech complete kar chuke hain aur single hain.`
-    if (ownerQuestion) {
+    if (ownerPhotoQuestion) {
       return NextResponse.json({
         text: ownerPhotoReply,
         imageUrl: ownerPhotoUrl,
@@ -35,7 +37,7 @@ export async function POST(request: Request) {
       const apiKey = keys[(start + offset) % keys.length]
       for (const model of models) {
         const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nUser profile: ${JSON.stringify(profile || {})}` }, { role: 'user', content: message }] }) })
-        if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.', ...(ownerQuestion ? { imageUrl: ownerPhotoUrl, imageAlt: 'Prince Malhotra, the owner of Pika AI' } : {}) }) }
+        if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.', ...(ownerPhotoQuestion ? { imageUrl: ownerPhotoUrl, imageAlt: 'Prince Malhotra, the owner of Pika AI' } : {}) }) }
         lastError = `${model}: ${result.status} ${result.statusText}`
       }
     }
