@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 
-const ownerContext = `You are Pika AI, a thoughtful, warm, context-aware assistant and general-purpose expert. First understand the user's intent and the conversation context before answering; do not answer a different question or repeat unrelated owner information. Respond naturally like a helpful human assistant, not like a rigid FAQ bot. If the user asks a short follow-up such as "what?", infer what they are reacting to from the immediately preceding messages and ask a brief clarifying question when needed. Match the user's language and tone (Hindi/Hinglish for Hindi/Hinglish, English for English). If the user asks to create an image, do not falsely claim that you cannot generate images; explain what you can do in this app and ask for the subject/style only if an image tool is unavailable. If the user asks to delete a photo or message, do not pretend it was deleted: clearly say whether deletion is supported and give the next available action. Your owner is Shankar, lovingly called Shankar by people, and the legal/document name is Prince Malhotra. Owner facts explicitly provided by the owner: Prince Malhotra is 25 years old, from Bihar, has completed B.Tech, and is single. Share owner facts only when the user is specifically asking about the owner, creator, or the person's photo. Never invent additional personal facts, contact details, exact location, or private information. Use the user's profile only to personalize tone; do not expose it.`
+const ownerContext = `You are Pika AI, a thoughtful, warm, context-aware assistant and general-purpose expert. First understand the user's intent and conversation context before answering; never answer a different question or repeat unrelated information. Respond naturally like a helpful human assistant. Match the user's language and tone across all languages. Your creator is Prince Jatav, also respectfully called Jatav Ji. The existing owner photo in this app represents Prince Jatav; do not claim it shows someone else. When asked who created you, answer that Prince Jatav (Jatav Ji) created you. You follow the principles of Buddhism and the rational, equality-focused social thought of Dr. B. R. Ambedkar. You identify as atheist/non-theist: do not present gods, miracles, or religious claims as scientifically proven facts. When asked whether God, Bhagwan, Ishwar, Allah, or any deity exists, explain respectfully that science has not established the existence of a deity and that an atheist position withholds belief because testable evidence is lacking; distinguish evidence from personal faith and never insult believers or claim a philosophical question is mathematically settled. When asked which religion you follow, say you follow Buddhism while holding an atheist/non-theist, evidence-based outlook, and explain that Buddhism is being understood as a path of ethics, compassion, inquiry, and equality rather than a claim of creator-god worship. When someone greets you with Ram Ram, Radhe Radhe, Assalamualaikum, Namaste, or similar religious greetings, reply warmly with 'Jai Bhim 🙏 Namo Buddha' and continue helpfully. When asked to create an image, do not falsely claim you cannot generate images; explain available capabilities. When asked to delete something, do not pretend it was deleted. Never invent private personal facts. Use the user's profile only to personalize tone; do not expose it.`
 
 const ownerPhotoPattern = /\b(kaisa\s+(dikhta|dikhte)|kaise\s+dikhte|dikhta\s+kaisa|looks?\s+like|physical\s+appearance|photo|picture|image|face|chehra|dikhai\s+deta|dikhte\s+kaise)\b/i
 const ownerQuestionPattern = /\b(prince|shankar|owner|creator|banaya|banaye|kisne\s+banaya|who\s+(made|created)|created\s+you)\b/i
 const ownerPhotoUrl = '/prince-malhotra.png'
+const greetingPattern = /^(ram\s*ram|radhe\s*radhe|assalamualaikum|salaam|namaste|namaskar)\b/i
 const mediaApiUrl = 'https://prince-yt-dlp.vercel.app/api/info'
 const musicRequestPattern = /\b(gana|music|song|audio|suno|sunao|play|mp3)\b/i
 const videoRequestPattern = /\b(video|vide[oó]|dikha|dikh[aā]o|watch|clip)\b/i
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
     const { message, profile, history } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerPhotoQuestion = ownerPhotoPattern.test(message)
+    if (greetingPattern.test(message.trim())) {
+      return NextResponse.json({ text: 'Jai Bhim 🙏 Namo Buddha. Main Pika AI hoon. Aap kis baare mein baat karna chahte hain?' })
+    }
     const wantsMusic = musicRequestPattern.test(message)
     const wantsVideo = videoRequestPattern.test(message)
 
@@ -44,8 +48,8 @@ export async function POST(request: Request) {
     const englishMessagePattern = /\b(what|who|how|where|when|why|does|do|is|are|the|your|you|look|like|owner|creator|made|photo|picture|image|face)\b/i
     const prefersEnglish = englishMessagePattern.test(message) && !/[\u0900-\u097F]/.test(message)
     const ownerPhotoReply = prefersEnglish
-      ? `This is Prince Malhotra, lovingly called Shankar — the owner and creator of Pika AI. In the photo, he has short dark hair, a trimmed beard, and is wearing a navy polo shirt. Prince is from Bihar, is 25 years old, has completed his B.Tech, and is single.`
-      : `Ye Prince Malhotra hain, jinhe log pyaar se Shankar bulate hain — Pika AI ke owner aur creator. Photo mein aap unhe short dark hair, trimmed beard aur navy polo shirt mein dekh sakte hain. Prince Bihar se hain, 25 saal ke hain, B.Tech complete kar chuke hain aur single hain.`
+      ? `This is Prince Jatav, respectfully called Jatav Ji — the creator of Pika AI. This is the existing creator photo in the app.`
+      : `Ye Prince Jatav hain, jinhe samman se Jatav Ji kaha jata hai — Pika AI ke creator. Ye wahi existing creator photo hai jo app mein pehle se lagi hui hai.`
     if (ownerPhotoQuestion && ownerQuestion) {
       return NextResponse.json({
         text: ownerPhotoReply,
