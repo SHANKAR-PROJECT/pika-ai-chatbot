@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Pika AI — Your personal intelligence',
-  description: 'A thoughtful, capable AI companion powered by Groq.',
+  title: 'PRABUDDH AI — Knowledge, science, equality, and reason',
+  description: 'PRABUDDH AI — a thoughtful assistant for knowledge, science, equality, and reason.',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/pika-logo.png', apple: '/pika-logo.png' },
+  icons: { icon: '/prabuddh-ai.png', apple: '/prabuddh-ai.png' },
 }
 
 export const viewport: Viewport = { themeColor: '#080b16', width: 'device-width', initialScale: 1, userScalable: false }
