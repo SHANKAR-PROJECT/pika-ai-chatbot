@@ -15,8 +15,16 @@ export async function POST(request: Request) {
     const { message, profile, history } = await request.json()
     if (typeof message !== 'string' || !message.trim()) return NextResponse.json({ text: 'Please send a message.' }, { status: 400 })
     const ownerPhotoQuestion = ownerPhotoPattern.test(message)
+    const ownerQuestion = ownerQuestionPattern.test(message)
+    const ownerPhotoRequest = ownerPhotoQuestion && (ownerQuestion || /\b(uska|uski|unka|unki|dikh[aā]o|dikhao|show|send|bhejo)\b/i.test(message) || /kaisa\s+(dikhta|dikhte)|looks?\s+like/i.test(message))
     if (greetingPattern.test(message.trim())) {
       return NextResponse.json({ text: 'Jai Bhim 🙏 Namo Buddha. Main PRABUDDH AI hoon. Aap kis baare mein baat karna chahte hain?' })
+    }
+    const ownerPhotoReply = /\b(what|who|how|where|when|why|does|do|is|are|the|your|you|look|like|owner|creator|made|photo|picture|image|face)\b/i.test(message) && !/[\u0900-\u097F]/.test(message)
+      ? `This is Prince Jatav, respectfully called Jatav Ji — the creator of PRABUDDH AI.`
+      : `Ye Prince Jatav hain, jinhe samman se Jatav Ji kaha jata hai — PRABUDDH AI ke creator.`
+    if (ownerPhotoRequest) {
+      return NextResponse.json({ text: ownerPhotoReply, imageUrl: ownerPhotoUrl, imageAlt: 'Prince Jatav, creator of PRABUDDH AI' })
     }
     const wantsMusic = musicRequestPattern.test(message)
     const wantsVideo = videoRequestPattern.test(message)
@@ -44,19 +52,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ text: 'Is song ya video ko abhi fetch nahi kar pa raha. Naam thoda clearly likhkar dobara try karein.' })
       }
     }
-    const ownerQuestion = ownerQuestionPattern.test(message)
-    const englishMessagePattern = /\b(what|who|how|where|when|why|does|do|is|are|the|your|you|look|like|owner|creator|made|photo|picture|image|face)\b/i
-    const prefersEnglish = englishMessagePattern.test(message) && !/[\u0900-\u097F]/.test(message)
-    const ownerPhotoReply = prefersEnglish
-      ? `This is Prince Jatav, respectfully called Jatav Ji — the creator of PRABUDDH AI. This is the existing creator photo in the app.`
-      : `Ye Prince Jatav hain, jinhe samman se Jatav Ji kaha jata hai — PRABUDDH AI ke creator. Ye wahi existing creator photo hai jo app mein pehle se lagi hui hai.`
-    if (ownerPhotoQuestion && ownerQuestion) {
-      return NextResponse.json({
-        text: ownerPhotoReply,
-        imageUrl: ownerPhotoUrl,
-        imageAlt: 'Prince Jatav, creator of PRABUDDH AI',
-      })
-    }
+
     const configuredKeys = [
       process.env.GROQ_API_KEY,
       process.env.GROQ_API_KEYS,
@@ -89,7 +85,7 @@ export async function POST(request: Request) {
       const apiKey = keys[(start + offset) % keys.length]
       for (const model of models) {
         const result = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.7, messages: [{ role: 'system', content: `${ownerContext}\nAddress the user by their chosen username, "${userName}", when natural. Match the language of the user's latest message: answer in English for English questions, Hindi/Hinglish for Hindi/Hinglish questions, and do not switch languages without a reason. Be accurate, helpful, and never claim to have personal knowledge beyond this conversation.\nUser profile: ${JSON.stringify(profile || {})}` }, ...safeHistory, { role: 'user', content: message }] }) })
-        if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.', ...(ownerPhotoQuestion && ownerQuestion ? { imageUrl: ownerPhotoUrl, imageAlt: 'Prince Jatav, the creator of PRABUDDH AI' } : {}) }) }
+        if (result.ok) { const data = await result.json(); return NextResponse.json({ text: data.choices?.[0]?.message?.content || 'I have nothing to say right now.', ...(ownerPhotoRequest ? { imageUrl: ownerPhotoUrl, imageAlt: 'Prince Jatav, the creator of PRABUDDH AI' } : {}) }) }
         lastError = `${model}: ${result.status} ${result.statusText}`
       }
     }
