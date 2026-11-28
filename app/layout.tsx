@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'PRABUDDH AI — Knowledge, science, equality, and reason',
-  description: 'PRABUDDH AI — a thoughtful assistant for knowledge, science, equality, and reason.',
+  title: 'SJ AI — Knowledge, science, equality, and reason',
+  description: 'SJ AI — a thoughtful assistant for knowledge, science, equality, and reason.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/prabuddh-ai.png', apple: '/prabuddh-ai.png' },
 }
