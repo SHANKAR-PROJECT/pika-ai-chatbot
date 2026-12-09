@@ -6,10 +6,10 @@ const notoSansDevanagari = Noto_Sans_Devanagari({ subsets: ['latin', 'devanagari
 const notoEmoji = Noto_Emoji({ subsets: ['emoji'], variable: '--font-emoji' })
 
 export const metadata: Metadata = {
-  title: 'Lisa — Your AI companion',
-  description: 'Chat with Lisa, your warm and caring AI companion.',
+  title: 'Lisa Babu — Your AI companion',
+  description: 'Chat with Lisa Babu, your warm and caring AI companion.',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/prabuddh-ai.png', apple: '/prabuddh-ai.png' },
+  icons: { icon: '/lisa-babu.png', apple: '/lisa-babu.png' },
 }
 
 export const viewport: Viewport = { themeColor: '#080b16', width: 'device-width', initialScale: 1 }
