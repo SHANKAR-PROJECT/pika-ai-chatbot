@@ -4,7 +4,8 @@
 
 :root { --ink:#f4f5ff; --muted:#9399b6; --line:rgba(255,255,255,.09); --panel:#0c1020; --purple:#8b5cf6; --cyan:#39d9ff; }
 * { box-sizing:border-box; }
-html,body { width:100%; min-height:100%; margin:0; background:#080b16; color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+@theme inline { --font-sans: var(--font-devanagari), var(--font-emoji), Arial, sans-serif; --color-background: #080b16; }
+html,body { width:100%; min-height:100%; margin:0; background:#080b16; color:var(--ink); font-family:var(--font-devanagari), var(--font-emoji), Arial, sans-serif; }
 * { box-sizing:border-box; }
 body { overflow:hidden; }
 .pika-shell { position:fixed; top:var(--visual-top, 0px); right:0; left:0; height:var(--visual-height, 100dvh); min-height:0; display:flex; overflow:visible; background:radial-gradient(circle at 70% 0%,#15133a 0,#080b16 42%); }
